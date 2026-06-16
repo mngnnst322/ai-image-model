@@ -138,8 +138,9 @@ function SectionHeading({
 function ImageAnalysisTool() {
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
-  const [status, setStatus] = useState<"idle" | "working" | "done">("idle");
+  const [status, setStatus] = useState<"idle" | "working" | "done" | "error">("idle");
   const [result, setResult] = useState<AnalysisResult | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   function pickFile(f: File) {
     setFile(f);
@@ -159,9 +160,15 @@ function ImageAnalysisTool() {
   async function generate() {
     if (!file) return;
     setStatus("working");
-    const res = await analyzeImage(file);
-    setResult(res);
-    setStatus("done");
+    setError(null);
+    try {
+      const res = await analyzeImage(file);
+      setResult(res);
+      setStatus("done");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong.");
+      setStatus("error");
+    }
   }
 
   return (
@@ -226,6 +233,12 @@ function ImageAnalysisTool() {
         <p className="mt-4 text-zinc-500">Working ...</p>
       )}
 
+      {status === "error" && (
+        <p className="mt-4 rounded-xl border border-red-200 bg-red-50 p-4 text-red-700">
+          {error}
+        </p>
+      )}
+
       {status === "done" && result && (
         <div className="mt-4 rounded-xl border border-zinc-200 p-5 text-zinc-800">
           <p>{result.intro}</p>
@@ -251,8 +264,9 @@ function ImageAnalysisTool() {
 
 function IngredientTool() {
   const [text, setText] = useState("");
-  const [status, setStatus] = useState<"idle" | "working" | "done">("idle");
+  const [status, setStatus] = useState<"idle" | "working" | "done" | "error">("idle");
   const [result, setResult] = useState<IngredientResult | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   function reset() {
     setText("");
@@ -263,9 +277,15 @@ function IngredientTool() {
   async function generate() {
     if (!text.trim()) return;
     setStatus("working");
-    const res = await recognizeText(text);
-    setResult(res);
-    setStatus("done");
+    setError(null);
+    try {
+      const res = await recognizeText(text);
+      setResult(res);
+      setStatus("done");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong.");
+      setStatus("error");
+    }
   }
 
   return (
@@ -307,6 +327,12 @@ function IngredientTool() {
         </div>
       )}
 
+      {status === "error" && (
+        <p className="mt-4 rounded-xl border border-red-200 bg-red-50 p-4 text-red-700">
+          {error}
+        </p>
+      )}
+
       {status === "done" && result && (
         <div className="mt-4 rounded-xl border border-zinc-200 p-5 text-zinc-800">
           <p>{result.intro}</p>
@@ -328,8 +354,9 @@ function IngredientTool() {
 
 function ImageCreatorTool() {
   const [text, setText] = useState("");
-  const [status, setStatus] = useState<"idle" | "working" | "done">("idle");
+  const [status, setStatus] = useState<"idle" | "working" | "done" | "error">("idle");
   const [result, setResult] = useState<ImageResult | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   function reset() {
     setText("");
@@ -340,9 +367,15 @@ function ImageCreatorTool() {
   async function generate() {
     if (!text.trim()) return;
     setStatus("working");
-    const res = await createFoodImage(text);
-    setResult(res);
-    setStatus("done");
+    setError(null);
+    try {
+      const res = await createFoodImage(text);
+      setResult(res);
+      setStatus("done");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong.");
+      setStatus("error");
+    }
   }
 
   return (
@@ -382,6 +415,12 @@ function ImageCreatorTool() {
           <p className="text-zinc-500">Working on your image just wait for moment</p>
           <SpinnerIcon className="mx-auto mt-8 size-8 animate-spin text-zinc-800" />
         </div>
+      )}
+
+      {status === "error" && (
+        <p className="mt-4 rounded-xl border border-red-200 bg-red-50 p-4 text-red-700">
+          {error}
+        </p>
       )}
 
       {status === "done" && result && (

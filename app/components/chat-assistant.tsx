@@ -25,9 +25,15 @@ export default function ChatAssistant() {
     setMessages((m) => [...m, { role: "user", text }]);
     setInput("");
     setSending(true);
-    const reply = await chat(text);
-    setMessages((m) => [...m, { role: "assistant", text: reply }]);
-    setSending(false);
+    try {
+      const reply = await chat(text);
+      setMessages((m) => [...m, { role: "assistant", text: reply }]);
+    } catch (err) {
+      const text = err instanceof Error ? err.message : "Something went wrong.";
+      setMessages((m) => [...m, { role: "assistant", text }]);
+    } finally {
+      setSending(false);
+    }
   }
 
   if (!open) {
